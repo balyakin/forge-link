@@ -1,0 +1,33 @@
+{{define "title"}}Delivery - ForgeLink{{end}}
+{{define "content"}}
+<section class="panel">
+  <h1>Delivery <code>{{.Delivery.ID}}</code></h1>
+  <dl class="grid">
+    <dt>State</dt><dd><span class="badge {{.Delivery.State}}">{{.Delivery.State}}</span></dd>
+    <dt>Event</dt><dd>{{if .Event}}<a href="/events/{{.Event.ID}}"><code>{{.Event.ID}}</code></a>{{end}}</dd>
+    <dt>Destination</dt><dd>{{.Delivery.DestinationID}}</dd>
+    <dt>Adapter</dt><dd>{{.Delivery.Adapter}}</dd>
+    <dt>Attempts</dt><dd>{{.Delivery.Attempts}}/{{.Delivery.MaxAttempts}}</dd>
+    <dt>Last error</dt><dd>{{.Delivery.LastError}}</dd>
+  </dl>
+  {{if replayable .Delivery.State}}
+  <form method="post" action="/api/v1/deliveries/{{.Delivery.ID}}/replay"><input type="hidden" name="confirm" value="true"><button type="submit">Replay</button></form>
+  {{end}}
+</section>
+<section class="panel">
+  <h2>Attempts</h2>
+  <table>
+    <thead><tr><th>#</th><th>Started</th><th>Finished</th><th>State</th><th>Error</th></tr></thead>
+    <tbody>
+    {{range .Delivery.AttemptsList}}
+      <tr><td>{{.AttemptNumber}}</td><td>{{time .StartedAt}}</td><td>{{if .FinishedAt}}{{time .FinishedAt}}{{end}}</td><td>{{.State}}</td><td>{{.Error}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+<section class="panel">
+  <details open><summary>Request summary</summary><pre>{{json .Delivery.RequestSummary}}</pre></details>
+  <details open><summary>Response summary</summary><pre>{{json .Delivery.ResponseSummary}}</pre></details>
+</section>
+{{end}}
+{{template "layout" .}}

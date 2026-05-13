@@ -1,0 +1,27 @@
+{{define "layout"}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{block "title" .}}ForgeLink{{end}}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  {{block "head" .}}{{end}}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">ForgeLink</a>
+    <nav>
+      <a href="/events">Events</a>
+      <a href="/deliveries">Deliveries</a>
+      <a href="/config">Config</a>
+      <a href="/health">Health</a>
+    </nav>
+  </header>
+  <main class="page">
+    {{block "content" .}}{{end}}
+  </main>
+  <footer class="footer">version {{.Version}} - uptime {{.Uptime}}</footer>
+</body>
+</html>
+{{end}}

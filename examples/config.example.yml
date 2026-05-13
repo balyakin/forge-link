@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../schema/forgelink.schema.json
+server:
+  listen: "127.0.0.1:8080"
+  public_base_url: "http://localhost:8080"
+  dashboard_enabled: true
+  log_level: "info"
+  trusted_proxy_cidrs: []
+  dashboard_auth:
+    enabled: false
+    username: "admin"
+    password_env: "FORGELINK_DASHBOARD_PASSWORD"
+
+storage:
+  sqlite_path: "./data/forgelink.db"
+  retention_days: 90
+
+security:
+  max_body_bytes: 2097152
+  require_signature: false
+  allowed_source_cidrs: []
+  rate_limit_rpm: 120
+  store_raw_payloads: true
+
+queue:
+  worker_concurrency: 2
+  worker_max_delivery_seconds: 300
+
+notifications:
+  dead_letter_webhook_url_env: ""
+
+forge_accounts:
+  - id: "home-forgejo"
+    type: "forgejo"
+    base_url: "http://localhost:3000"
+    token_env: ""
+
+repositories:
+  - id: "site"
+    forge_account_id: "home-forgejo"
+    owner: "acme"
+    name: "site"
+    default_branch: "main"
+    webhook_secret_env: ""
+    rules:
+      - id: "deploy-main"
+        enabled: true
+        events: ["push"]
+        branches: ["main"]
+        paths_include: ["**"]
+        paths_exclude: ["docs/**", "README.md"]
+        destinations:
+          - id: "generic-ci"
+            adapter: "generic_webhook"
+            enabled: false
+            url_env: "GENERIC_CI_WEBHOOK_URL"
+            set_commit_status: false

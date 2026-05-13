@@ -1,0 +1,11 @@
+services:
+  forgelink:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/var/lib/forgelink
+      - ./forgelink.yml:/etc/forgelink/forgelink.yml:ro
+    command: ["serve", "--config", "/etc/forgelink/forgelink.yml"]

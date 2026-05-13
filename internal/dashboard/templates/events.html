@@ -1,0 +1,23 @@
+{{define "title"}}Events - ForgeLink{{end}}
+{{define "content"}}
+<section class="panel">
+  <h1>Events</h1>
+  <table>
+    <thead><tr><th>Received</th><th>ID</th><th>Repo</th><th>Event</th><th>Ref</th><th>Actor</th><th>Status</th></tr></thead>
+    <tbody>
+    {{range .Events}}
+      <tr>
+        <td>{{time .ReceivedAt}}</td>
+        <td><a href="/events/{{.ID}}"><code>{{.ID}}</code></a></td>
+        <td>{{.RepoConfigID}}</td>
+        <td>{{.EventName}}</td>
+        <td>{{if .Normalized.Branch}}{{.Normalized.Branch}}{{else}}{{.Normalized.Tag}}{{end}}</td>
+        <td>{{.Normalized.Actor.Username}}</td>
+        <td><span class="badge {{.Status}}">{{.Status}}</span></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}
+{{template "layout" .}}

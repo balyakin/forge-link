@@ -1,0 +1,22 @@
+{
+  "title": "ForgeLink",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Events",
+      "targets": [{ "expr": "forgelink_events_total" }]
+    },
+    {
+      "type": "stat",
+      "title": "Queue Depth",
+      "targets": [{ "expr": "forgelink_queue_depth" }]
+    },
+    {
+      "type": "stat",
+      "title": "Dead Letter",
+      "targets": [{ "expr": "forgelink_deliveries_dead_letter" }]
+    }
+  ]
+}

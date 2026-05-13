@@ -1,0 +1,24 @@
+{
+  "repository": {
+    "full_name": "acme/site",
+    "html_url": "https://git.example.com/acme/site",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "alice",
+    "email": "alice@example.com"
+  },
+  "pull_request": {
+    "number": 42,
+    "title": "Preview branch",
+    "state": "open",
+    "html_url": "https://git.example.com/acme/site/pulls/42",
+    "head": {
+      "sha": "3333333333333333333333333333333333333333",
+      "ref": "feature/preview"
+    },
+    "base": {
+      "ref": "main"
+    }
+  }
+}

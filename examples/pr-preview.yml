@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../schema/forgelink.schema.json
+server:
+  listen: "127.0.0.1:8080"
+  public_base_url: "https://forgelink.example.com"
+  dashboard_enabled: true
+  log_level: "info"
+  trusted_proxy_cidrs: []
+  dashboard_auth:
+    enabled: true
+    username: "admin"
+    password_env: "FORGELINK_DASHBOARD_PASSWORD"
+storage:
+  sqlite_path: "/var/lib/forgelink/forgelink.db"
+  retention_days: 90
+security:
+  require_signature: true
+  max_body_bytes: 2097152
+  allowed_source_cidrs: []
+  rate_limit_rpm: 120
+  store_raw_payloads: true
+queue:
+  worker_concurrency: 1
+  worker_max_delivery_seconds: 300
+notifications:
+  dead_letter_webhook_url_env: ""
+forge_accounts:
+  - id: "home-forgejo"
+    type: "forgejo"
+    base_url: "https://git.example.com"
+    token_env: "FORGEJO_TOKEN_HOME"
+repositories:
+  - id: "site"
+    forge_account_id: "home-forgejo"
+    owner: "acme"
+    name: "site"
+    default_branch: "main"
+    webhook_secret_env: "FORGELINK_SITE_WEBHOOK_SECRET"
+    rules:
+      - id: "pr-preview"
+        enabled: true
+        events: ["pull_request"]
+        branches: ["main"]
+        destinations:
+          - id: "preview-ci"
+            adapter: "generic_webhook"
+            enabled: true
+            url_env: "PREVIEW_CI_WEBHOOK_URL"
+            set_commit_status: true
+            status_context: "deploy/preview"

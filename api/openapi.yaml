@@ -1,0 +1,319 @@
+openapi: 3.0.3
+info:
+  title: ForgeLink API
+  version: 1.0.0
+tags:
+  - name: Webhooks
+  - name: Events & Deliveries
+  - name: System
+components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code:
+              type: string
+              enum:
+                - invalid_request
+                - invalid_signature
+                - unauthorized
+                - not_found
+                - rate_limited
+                - method_not_allowed
+                - payload_too_large
+                - internal_error
+                - service_unavailable
+            message:
+              type: string
+            request_id:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+    WebhookAccepted:
+      type: object
+      properties:
+        status:
+          type: string
+        event_id:
+          type: string
+        deliveries:
+          type: array
+          items:
+            type: string
+paths:
+  /healthz:
+    get:
+      tags: [System]
+      responses:
+        "200":
+          description: Process is alive.
+        "500":
+          description: Unexpected error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /readyz:
+    get:
+      tags: [System]
+      responses:
+        "200":
+          description: Process is ready.
+        "503":
+          description: SQLite or dependencies are unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /metrics:
+    get:
+      tags: [System]
+      responses:
+        "200":
+          description: Prometheus text exposition.
+          content:
+            text/plain:
+              schema:
+                type: string
+  /hooks/forgejo/{repo_config_id}:
+    post:
+      tags: [Webhooks]
+      parameters:
+        - name: repo_config_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Forgejo-Signature
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: X-Gitea-Signature
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "202":
+          description: Webhook accepted and deliveries enqueued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookAccepted"
+        "200":
+          description: Webhook ignored or duplicate delivery ignored.
+        "400":
+          description: Invalid webhook request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid signature.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: Payload too large.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Rate limited.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Temporary service problem.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/events:
+    get:
+      tags: [Events & Deliveries]
+      security:
+        - BasicAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - name: repo
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: event
+          in: query
+          schema: { type: string }
+        - name: branch
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
+        - name: actor
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Event page.
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/events/{event_id}:
+    get:
+      tags: [Events & Deliveries]
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Event detail.
+        "404":
+          description: Event not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/deliveries:
+    get:
+      tags: [Events & Deliveries]
+      security:
+        - BasicAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - name: repo
+          in: query
+          schema: { type: string }
+        - name: destination
+          in: query
+          schema: { type: string }
+        - name: adapter
+          in: query
+          schema: { type: string }
+        - name: state
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Delivery page.
+  /api/v1/deliveries/{delivery_id}:
+    get:
+      tags: [Events & Deliveries]
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: delivery_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Delivery detail.
+        "404":
+          description: Delivery not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/deliveries/{delivery_id}/replay:
+    post:
+      tags: [Events & Deliveries]
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: delivery_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: confirm
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: ["true"]
+      responses:
+        "202":
+          description: Replay delivery queued.
+        "400":
+          description: Replay is not allowed for this delivery.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/audit:
+    get:
+      tags: [Events & Deliveries]
+      security:
+        - BasicAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Audit entries.
+  /api/v1/config/summary:
+    get:
+      tags: [System]
+      security:
+        - BasicAuth: []
+      responses:
+        "200":
+          description: Redacted config summary.
+  /api/v1/metrics:
+    get:
+      tags: [System]
+      responses:
+        "200":
+          description: JSON metrics.
+  /api/v1/openapi.yaml:
+    get:
+      tags: [System]
+      responses:
+        "200":
+          description: This OpenAPI document.

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgelink.local/schema/forgelink.schema.json",
+  "title": "ForgeLink configuration",
+  "type": "object",
+  "required": ["server", "storage", "security", "queue", "forge_accounts", "repositories"],
+  "additionalProperties": false,
+  "properties": {
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["listen", "public_base_url"],
+      "properties": {
+        "listen": { "type": "string" },
+        "public_base_url": { "type": "string" },
+        "dashboard_enabled": { "type": "boolean" },
+        "log_level": { "type": "string", "enum": ["debug", "info", "warn", "error"] },
+        "trusted_proxy_cidrs": { "type": "array", "items": { "type": "string" } },
+        "dashboard_auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "username": { "type": "string" },
+            "password_env": { "type": "string" }
+          }
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sqlite_path"],
+      "properties": {
+        "sqlite_path": { "type": "string" },
+        "retention_days": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_body_bytes": { "type": "integer", "minimum": 1 },
+        "require_signature": { "type": "boolean" },
+        "allowed_clock_skew_seconds": { "type": "integer", "minimum": 0 },
+        "allowed_source_cidrs": { "type": "array", "items": { "type": "string" } },
+        "rate_limit_rpm": { "type": "integer", "minimum": 0 },
+        "store_raw_payloads": { "type": "boolean" }
+      }
+    },
+    "queue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "worker_concurrency": { "type": "integer", "minimum": 1 },
+        "worker_max_delivery_seconds": { "type": "integer", "minimum": 30 }
+      }
+    },
+    "notifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dead_letter_webhook_url_env": { "type": "string" }
+      }
+    },
+    "forge_accounts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/forge_account" }
+    },
+    "repositories": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/repository" }
+    }
+  },
+  "$defs": {
+    "forge_account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "base_url"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["forgejo", "gitea"] },
+        "base_url": { "type": "string" },
+        "token_env": { "type": "string" }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "forge_account_id", "owner", "name", "rules"],
+      "properties": {
+        "id": { "type": "string" },
+        "forge_account_id": { "type": "string" },
+        "owner": { "type": "string" },
+        "name": { "type": "string" },
+        "default_branch": { "type": "string" },
+        "webhook_secret_env": { "type": "string" },
+        "webhook_secret_old_env": { "type": "string" },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "events", "destinations"],
+      "properties": {
+        "id": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "events": { "type": "array", "items": { "type": "string", "enum": ["push", "tag_push", "pull_request", "ping"] } },
+        "branches": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "actors_include": { "type": "array", "items": { "type": "string" } },
+        "actors_exclude": { "type": "array", "items": { "type": "string" } },
+        "paths_include": { "type": "array", "items": { "type": "string" } },
+        "paths_exclude": { "type": "array", "items": { "type": "string" } },
+        "paths_unknown_policy": { "type": "string", "enum": ["allow", "deny"] },
+        "destinations": { "type": "array", "items": { "$ref": "#/$defs/destination" } }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "adapter"],
+      "properties": {
+        "id": { "type": "string" },
+        "adapter": { "type": "string", "enum": ["generic_webhook", "vercel_deploy_hook", "netlify_build_hook", "digitalocean_app_platform", "fake"] },
+        "enabled": { "type": "boolean" },
+        "url_env": { "type": "string" },
+        "hook_url_env": { "type": "string" },
+        "app_id_env": { "type": "string" },
+        "token_env": { "type": "string" },
+        "force_build": { "type": "boolean" },
+        "poll": { "type": "boolean" },
+        "poll_interval_seconds": { "type": "integer", "minimum": 1 },
+        "poll_timeout_seconds": { "type": "integer", "minimum": 1 },
+        "method": { "type": "string" },
+        "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "max_attempts": { "type": "integer", "minimum": 1 },
+        "retry_delays": { "type": "array", "items": { "type": "string" } },
+        "retry_jitter_percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "timeout_seconds": { "type": "integer", "minimum": 1 },
+        "set_commit_status": { "type": "boolean" },
+        "status_context": { "type": "string" }
+      }
+    }
+  }
+}

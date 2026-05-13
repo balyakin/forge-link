@@ -1,0 +1,21 @@
+{
+  "ref": "refs/heads/main",
+  "before": "1111111111111111111111111111111111111111",
+  "after": "2222222222222222222222222222222222222222",
+  "repository": {
+    "full_name": "acme/site",
+    "html_url": "https://git.example.com/acme/site",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "alice",
+    "email": "alice@example.com"
+  },
+  "commits": [
+    {
+      "added": ["cmd/server.go"],
+      "removed": [],
+      "modified": ["README.md", "internal/app/app.go"]
+    }
+  ]
+}

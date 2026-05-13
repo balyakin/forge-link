@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../schema/forgelink.schema.json
+server:
+  listen: "127.0.0.1:8080"
+  public_base_url: "https://forgelink.example.com"
+  dashboard_enabled: true
+  log_level: "info"
+  trusted_proxy_cidrs: []
+  dashboard_auth:
+    enabled: true
+    username: "admin"
+    password_env: "FORGELINK_DASHBOARD_PASSWORD"
+storage:
+  sqlite_path: "/var/lib/forgelink/forgelink.db"
+  retention_days: 90
+security:
+  require_signature: true
+  max_body_bytes: 2097152
+  allowed_source_cidrs: []
+  rate_limit_rpm: 120
+  store_raw_payloads: true
+queue:
+  worker_concurrency: 2
+  worker_max_delivery_seconds: 300
+notifications:
+  dead_letter_webhook_url_env: ""
+forge_accounts:
+  - id: "home-forgejo"
+    type: "forgejo"
+    base_url: "https://git.example.com"
+    token_env: "FORGEJO_TOKEN_HOME"
+repositories:
+  - id: "site"
+    forge_account_id: "home-forgejo"
+    owner: "acme"
+    name: "site"
+    default_branch: "main"
+    webhook_secret_env: "FORGELINK_SITE_WEBHOOK_SECRET"
+    rules:
+      - id: "deploy-main"
+        enabled: true
+        events: ["push"]
+        branches: ["main"]
+        actors_exclude: ["renovate[bot]", "dependabot[bot]"]
+        paths_include: ["**"]
+        paths_exclude: ["docs/**", "README.md"]
+        destinations:
+          - id: "vercel-prod"
+            adapter: "vercel_deploy_hook"
+            enabled: true
+            hook_url_env: "VERCEL_SITE_PROD_DEPLOY_HOOK"
+            max_attempts: 5
+            retry_delays: ["5s", "30s", "2m", "10m", "30m"]
+            retry_jitter_percent: 20
+            set_commit_status: true
+            status_context: "deploy/vercel"

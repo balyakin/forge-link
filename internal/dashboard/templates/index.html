@@ -1,0 +1,23 @@
+{{define "title"}}ForgeLink{{end}}
+{{define "content"}}
+<section class="panel">
+  <h1>Operations</h1>
+  <div class="metrics">
+    {{range $k, $v := .Metrics}}
+      <div><span>{{$k}}</span><strong>{{$v}}</strong></div>
+    {{end}}
+  </div>
+</section>
+<section class="panel">
+  <h2>Repositories</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Forge</th><th>Repository</th><th>Webhook URL</th></tr></thead>
+    <tbody>
+      {{range .Repos}}
+      <tr><td>{{.ID}}</td><td>{{.ForgeAccountID}}</td><td>{{.Owner}}/{{.Name}}</td><td><code>{{$.BaseURL}}/hooks/forgejo/{{.ID}}</code></td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}
+{{template "layout" .}}

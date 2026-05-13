@@ -1,0 +1,23 @@
+{{define "title"}}Deliveries - ForgeLink{{end}}
+{{define "content"}}
+<section class="panel">
+  <h1>Deliveries</h1>
+  <table>
+    <thead><tr><th>Created</th><th>ID</th><th>Event</th><th>Destination</th><th>Adapter</th><th>State</th><th>Attempts</th></tr></thead>
+    <tbody>
+    {{range .Deliveries}}
+      <tr>
+        <td>{{time .CreatedAt}}</td>
+        <td><a href="/deliveries/{{.ID}}"><code>{{.ID}}</code></a></td>
+        <td><a href="/events/{{.EventID}}"><code>{{.EventID}}</code></a></td>
+        <td>{{.DestinationID}}</td>
+        <td>{{.Adapter}}</td>
+        <td><span class="badge {{.State}}">{{.State}}</span></td>
+        <td>{{.Attempts}}/{{.MaxAttempts}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}
+{{template "layout" .}}

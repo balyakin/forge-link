@@ -1,0 +1,53 @@
+{{define "title"}}Event - ForgeLink{{end}}
+{{define "head"}}{{if .AutoRefresh}}<meta http-equiv="refresh" content="10">{{end}}{{end}}
+{{define "content"}}
+<section class="panel">
+  <h1>Event <code>{{.Event.ID}}</code></h1>
+  <dl class="grid">
+    <dt>Status</dt><dd><span class="badge {{.Event.Status}}">{{.Event.Status}}</span></dd>
+    <dt>Repository</dt><dd>{{.Event.Normalized.Repo.FullName}}</dd>
+    <dt>Event</dt><dd>{{.Event.EventName}}</dd>
+    <dt>Actor</dt><dd>{{.Event.Normalized.Actor.Username}}</dd>
+    <dt>Commit</dt><dd><code>{{.Event.Normalized.CommitSHA}}</code></dd>
+    <dt>Received</dt><dd>{{time .Event.ReceivedAt}}</dd>
+  </dl>
+</section>
+<section class="panel">
+  <h2>Deliveries</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Destination</th><th>Adapter</th><th>State</th><th>Attempts</th><th>Replay</th></tr></thead>
+    <tbody>
+    {{range .Deliveries}}
+      <tr>
+        <td><code>{{.ID}}</code></td>
+        <td>{{.DestinationID}}</td>
+        <td>{{.Adapter}}</td>
+        <td><span class="badge {{.State}}">{{.State}}</span></td>
+        <td>{{.Attempts}}</td>
+        <td>{{if replayable .State}}<form method="post" action="/api/v1/deliveries/{{.ID}}/replay"><input type="hidden" name="confirm" value="true"><button type="submit">Replay</button></form>{{end}}</td>
+      </tr>
+      {{range .AttemptsList}}
+      <tr class="sub"><td></td><td colspan="5">attempt {{.AttemptNumber}} - {{.State}} - {{.Error}}</td></tr>
+      {{end}}
+    {{end}}
+    </tbody>
+  </table>
+</section>
+<section class="panel">
+  <h2>Status Reports</h2>
+  <table>
+    <thead><tr><th>Created</th><th>Context</th><th>State</th><th>Description</th><th>Error</th></tr></thead>
+    <tbody>
+    {{range .StatusReports}}
+      <tr><td>{{time .CreatedAt}}</td><td>{{.Context}}</td><td>{{.State}}</td><td>{{.Description}}</td><td>{{.LastError}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+<section class="panel">
+  <details><summary>Normalized JSON</summary><pre>{{json .Event.Normalized}}</pre></details>
+  <details><summary>Raw headers</summary><pre>{{json .Event.RawHeaders}}</pre></details>
+  <details><summary>Raw payload</summary><pre>{{raw .Event.RawPayload}}</pre></details>
+</section>
+{{end}}
+{{template "layout" .}}

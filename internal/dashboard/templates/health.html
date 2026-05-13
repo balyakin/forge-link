@@ -1,0 +1,16 @@
+{{define "title"}}Health - ForgeLink{{end}}
+{{define "content"}}
+<section class="panel">
+  <h1>Health</h1>
+  <dl class="grid">
+    <dt>Ready</dt><dd>{{.Ready}}</dd>
+    <dt>Uptime</dt><dd>{{.Uptime}}</dd>
+    <dt>SQLite</dt><dd>{{.SQLite}}</dd>
+  </dl>
+</section>
+<section class="panel">
+  <h2>Metrics</h2>
+  <pre>{{json .Metrics}}</pre>
+</section>
+{{end}}
+{{template "layout" .}}
